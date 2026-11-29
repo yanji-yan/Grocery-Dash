@@ -13,11 +13,11 @@ public class Customer {
     private int position;
 
     // Animation state (screen coordinates) - used only by StorePanel.
-    double x, y;               // where the customer is drawn right now
-    double targetX, targetY;   // where the customer is walking to
-    int laneNumber;            // 1-based lane number (used for colours)
-    boolean leaving;           // true once the customer was removed with poll()
-    int leavePhase;            // 0 = walking to the counter, 1 = walking away
+    double x, y;  // where the customer is drawn right now
+    double targetX, targetY;  // where the customer is walking to
+    int laneNumber;  // 1-based lane number (used for colours)
+    boolean leaving;  // true once the customer was removed with poll()
+    int leavePhase;  // 0 = walking to the counter, 1 = walking away
 
     public Customer(int id, String name, BufferedImage picture) {
         this.id = id;
