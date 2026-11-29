@@ -50,37 +50,32 @@ public final class Avatars {
         Graphics2D g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // body
         g.setColor(shirt);
         g.fillRoundRect(6, 28, 28, 20, 12, 12);
-        if (staff) {                                   // white collar + name badge
+        if (staff) {  // white collar + name badge
             g.setColor(Color.WHITE);
             g.fillRect(17, 28, 6, 8);
             g.fillRoundRect(23, 36, 8, 5, 2, 2);
         }
 
-        // head
         g.setColor(skin);
         g.fillOval(10, 4, 20, 22);
 
-        // hair
         g.setColor(hair);
         g.fillArc(9, 1, 22, 18, 0, 180);
-        if (style == 1) {                              // long hair
+        if (style == 1) {  // long hair
             g.fillRect(9, 9, 4, 15);
             g.fillRect(27, 9, 4, 15);
-        } else if (style == 2) {                       // side fringe
+        } else if (style == 2) {  // side fringe
             g.fillOval(9, 6, 10, 8);
         }
 
-        // cap for staff
         if (staff) {
             g.setColor(shirt.darker());
             g.fillArc(8, 0, 24, 18, 0, 180);
             g.fillRoundRect(8, 8, 26, 4, 4, 4);
         }
 
-        // face
         g.setColor(Color.BLACK);
         g.fillOval(15, 14, 3, 3);
         g.fillOval(23, 14, 3, 3);
@@ -91,3 +86,4 @@ public final class Avatars {
         return img;
     }
 }
+
