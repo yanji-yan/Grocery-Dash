@@ -61,9 +61,7 @@ public class SupermarketQueueSimulation extends JFrame {
         "Clouie", "Armiashane", "Matt Justin", "Pelliejoy", "John Michael", "Janellavin",
         "April May Ahira", "Justin", "Fritchie Kyla", "Kenzo", "John Emmanuel"
     };
-    // EXTRA A: NAME VALIDATION (regex). \p{L} = any letter.
-    // Valid = a letter first, then up to 19 letters, spaces, . ' or -  (1 to 20 characters).
-    // Names like "R2D2" or "@@@" are rejected.
+    // EXTRA A: name validation (regex). A letter first, then letters, spaces, . ' or - (1 to 20 characters).
     private static final Pattern VALID_NAME = Pattern.compile("^\\p{L}[\\p{L} .'-]{0,19}$");
 
     private final CardLayout cards = new CardLayout();
@@ -84,15 +82,13 @@ public class SupermarketQueueSimulation extends JFrame {
         pack();
         setMinimumSize(new Dimension(1000, 640));
         setLocationRelativeTo(null);
-        setExtendedState(JFrame.MAXIMIZED_BOTH);          // starts maximized; resize freely
+        setExtendedState(JFrame.MAXIMIZED_BOTH);  // starts maximized; resize freely
         refreshStats();
         // the "serving" lines also change by themselves when a lane becomes empty
         new javax.swing.Timer(250, e -> refreshStats()).start();
     }
 
-    // =====================================================================
-    //  Opening screen
-    // =====================================================================
+    // ---- Opening screen ----
 
     /** Last word of a full name, e.g. "Ashley Duque" -> "Duque". */
     private static String lastName(String fullName) {
@@ -125,7 +121,7 @@ public class SupermarketQueueSimulation extends JFrame {
                 Graphics2D g = (Graphics2D) g0.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                double sc = getHeight() / 650.0;                 // draw on a 650-unit-tall canvas
+                double sc = getHeight() / 650.0;  // draw on a 650-unit-tall canvas
                 int w = (int) Math.round(getWidth() / sc);
                 int h = 650;
                 g.scale(sc, sc);
@@ -133,7 +129,6 @@ public class SupermarketQueueSimulation extends JFrame {
                 g.setPaint(new GradientPaint(0, 0, new Color(27, 94, 32), 0, h, new Color(129, 199, 132)));
                 g.fillRect(0, 0, w, h);
 
-                // shelves in the background
                 for (int i = 0; i < 6; i++) {
                     int sx = 60 + i * (w - 120) / 6;
                     g.setColor(new Color(255, 255, 255, 30));
@@ -152,7 +147,7 @@ public class SupermarketQueueSimulation extends JFrame {
                 int n = GROUP_MEMBERS.length;
                 for (int i = 0; i < n; i++) {
                     int cx = w * (2 * i + 1) / (2 * n);
-                    int m = order[i];                            // i-th member in A-Z order by last name
+                    int m = order[i];  // i-th member in A-Z order by last name
                     g.drawImage(pics[m], cx - 36, 320, 72, 86, null);
                     g.setFont(new Font("SansSerif", Font.BOLD, 15));
                     center(g, GROUP_MEMBERS[m], cx, 434, w / n - 16);
@@ -188,9 +183,7 @@ public class SupermarketQueueSimulation extends JFrame {
         return intro;
     }
 
-    // =====================================================================
-    //  Main screen: store + control panel
-    // =====================================================================
+    // ---- Main screen: store + control panel ----
 
     private JPanel buildMain() {
         JPanel main = new JPanel(new BorderLayout());
@@ -249,9 +242,7 @@ public class SupermarketQueueSimulation extends JFrame {
         return main;
     }
 
-    // =====================================================================
-    //  Button actions
-    // =====================================================================
+    // ---- Button actions ----
 
     /** Ask for the name (validated), unique ID is assigned automatically, user picks the lane. */
     private void onAddCustomer() {
@@ -274,14 +265,14 @@ public class SupermarketQueueSimulation extends JFrame {
             int result = JOptionPane.showConfirmDialog(this, form, "Add Customer",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
             if (result != JOptionPane.OK_OPTION) {
-                return;                                   // cancelled
+                return;
             }
 
             String name = nameField.getText().trim().replaceAll("\\s+", " ");
             previousName = name;
             previousLane = laneBox.getSelectedIndex();
 
-            // EXTRA A: the name is checked BEFORE adding. If invalid, show a message and ask again (nothing is added).
+            // EXTRA A: check the name first. If invalid, ask again (nothing is added).
             if (!VALID_NAME.matcher(name).matches()) {
                 JOptionPane.showMessageDialog(this,
                         "Please enter a valid name.\nUse letters, spaces, . ' or - only (1 to 20 characters).",
@@ -289,14 +280,12 @@ public class SupermarketQueueSimulation extends JFrame {
                 continue;
             }
             int laneIndex = laneBox.getSelectedIndex();
-            // EXPLAIN 6 of 9: ADD CUSTOMER button
-            // Valid name -> store.addCustomer() -> Lane.addCustomer() -> queue.offer() (joins the BACK).
-            // It returns null when the lane is full.
+            // EXPLAIN 6 of 9: ADD CUSTOMER -> store.addCustomer() -> Lane.addCustomer() -> queue.offer()
+            // Returns null when the lane is full.
             Customer c = store.addCustomer(name, laneIndex);
             if (c == null) {
-                // EXTRA B: FULL LANE. A lane holds 8 customers (Lane.isFull()), so addCustomer() returned null.
-                // Suggest the open lane with the fewest customers (the user answers Yes or No).
-                // If every lane is full, tell the user to serve a customer first.
+                // EXTRA B: full lane (8 customers). Suggest the open lane with the fewest customers (Yes/No).
+                // If every lane is full, tell the user to serve someone first.
                 int suggested = findShortestOpenLane();
                 if (suggested < 0) {
                     JOptionPane.showMessageDialog(this,
@@ -313,11 +302,11 @@ public class SupermarketQueueSimulation extends JFrame {
                         "Lane full", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
                 if (answer != JOptionPane.YES_OPTION) {
                     previousLane = laneIndex;
-                    continue;                              // nothing added; back to the form to pick again
+                    continue;  // nothing added; back to the form to pick again
                 }
                 laneIndex = suggested;
                 c = store.addCustomer(name, laneIndex);
-                if (c == null) {                           // safety net, should not happen
+                if (c == null) {  // safety net, should not happen
                     continue;
                 }
             }
@@ -328,8 +317,7 @@ public class SupermarketQueueSimulation extends JFrame {
 
     /** Returns the index of the non-full lane with the fewest waiting customers, or -1 if every lane is full. */
     private int findShortestOpenLane() {
-        // EXTRA B (how it works): check each lane, skip full ones, keep the one with the fewest waiting.
-        // best = -1 means "none found yet"; if it is still -1 at the end, all lanes are full.
+        // EXTRA B: skip full lanes and keep the one with the fewest waiting. -1 = all lanes are full.
         int best = -1;
         for (int i = 0; i < store.getLanes().size(); i++) {
             Lane lane = store.getLanes().get(i);
@@ -351,8 +339,7 @@ public class SupermarketQueueSimulation extends JFrame {
             setStatus("All lanes are full. Serve a customer first.", true);
             return;
         }
-        // EXTRA C: ADD RANDOM CUSTOMER. Pick a random lane from 'open' (lanes that are not full) and a random name,
-        // then add the customer the same way as the normal button (offer() at the back).
+        // EXTRA C: random open lane + random name, then add like the normal button.
         int laneIndex = open.get(random.nextInt(open.size()));
         String name = RANDOM_NAMES[random.nextInt(RANDOM_NAMES.length)];
         Customer c = store.addCustomer(name, laneIndex);
@@ -362,17 +349,15 @@ public class SupermarketQueueSimulation extends JFrame {
     private void announceArrival(Customer c, int laneIndex) {
         setStatus(c.getName() + " (" + c.getIdLabel() + ") joined Lane " + (laneIndex + 1)
                 + " at position " + c.getPosition() + ".", false);
-        // QUEUE LOG: every offer() and poll() is written in the log on the right.
-        // Read it top to bottom: the customer who got offer() first also gets poll() first = FIFO.
+        // QUEUE LOG: every offer() and poll() is written here. First offer() = first poll() (FIFO).
         log("offer(): " + c + " -> Lane " + (laneIndex + 1) + ", position " + c.getPosition());
         refreshStats();
     }
 
     private void onServe(int laneIndex) {
-        // EXPLAIN 7 of 9: SERVE LANE button -> store.serveLane() -> Lane.serve() -> queue.poll()
-        // (the FRONT customer leaves first).
+        // EXPLAIN 7 of 9: SERVE LANE -> store.serveLane() -> Lane.serve() -> queue.poll()
         Customer c = store.serveLane(laneIndex);
-        // EMPTY LANE: poll() returned null, so we show a message instead of crashing.
+        // Empty lane: poll() returned null, so show a message instead of crashing.
         if (c == null) {
             setStatus("Lane " + (laneIndex + 1) + " is empty - nobody to serve.", true);
             log("poll(): Lane " + (laneIndex + 1) + " is empty (returned null)");
@@ -404,12 +389,10 @@ public class SupermarketQueueSimulation extends JFrame {
         }
     }
 
-    // =====================================================================
-    //  Statistics, status and log (all read from the real lane data)
-    // =====================================================================
+    // ---- Statistics, status and log (all read from the real lane data) ----
 
     private void refreshStats() {
-        // STATISTICS: all numbers come from the real queues (getWaitingCount() = queue.size()).
+        // STATISTICS: all numbers come from the real queues.
         StringBuilder sb = new StringBuilder("<html>");
         sb.append("<b>Waiting customers:</b> ").append(store.getTotalWaiting()).append("<br>");
         sb.append("<b>Customers served:</b> ").append(store.getTotalServed()).append("<br><br>");
@@ -436,9 +419,7 @@ public class SupermarketQueueSimulation extends JFrame {
         logArea.setCaretPosition(logArea.getDocument().getLength());
     }
 
-    // =====================================================================
-    //  Small UI helpers
-    // =====================================================================
+    // ---- Small UI helpers ----
 
     private JLabel heading(String text) {
         JLabel l = new JLabel(text);
