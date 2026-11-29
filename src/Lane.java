@@ -5,34 +5,31 @@ import java.util.List;
 import java.util.Queue;
 
 /**
- * One cashier lane. THE QUEUE LIVES IN THIS CLASS.
- * FIFO = First In, First Out: the first customer who joins is the first one served.
+ * One cashier lane. The queue lives in this class.
+ * FIFO (First In, First Out): the first customer to join is the first one served.
  *
- *     FRONT (served first)                      BACK (newest customer)
+ *     FRONT (served first)                      BACK (newest)
  *     poll() removes here                       offer() adds here
- *           |                                          |
- *           v                                          v
  *        [ Ana ]  <-  [ Ben ]  <-  [ Cy ]  <-  [ Dee ]
  *       position 1   position 2   position 3   position 4
  *
- * 3 lanes = 3 separate queues. Search "EXPLAIN" to find the important parts in presentation order.
+ * 3 lanes = 3 separate queues. Search "EXPLAIN" to find the key parts in order.
  */
 public class Lane {
 
     /** Maximum customers a lane can hold (so everyone still fits on screen). */
     public static final int MAX_CAPACITY = 8;
 
-    private final int number;                 // 1, 2, 3 ...
+    private final int number;  // 1, 2, 3 ...
     private final String cashierName;
     private final BufferedImage cashierPicture;
 
-    // EXPLAIN 1 of 9: THE QUEUE (data structure)
-    // Queue<Customer> = a line of Customer objects. LinkedList is the class that stores them
-    // and follows the Queue rules (FIFO). Every Lane has its own queue.
+    // EXPLAIN 1 of 9: THE QUEUE
+    // One Queue per lane. LinkedList is the class that follows the Queue (FIFO) rules.
     private final Queue<Customer> queue = new LinkedList<>();
 
     private int servedCount;
-    private Customer currentlyServed;         // last customer removed with poll()
+    private Customer currentlyServed;  // last customer removed with poll()
 
     public Lane(int number, String cashierName, BufferedImage cashierPicture) {
         this.number = number;
@@ -42,13 +39,12 @@ public class Lane {
 
     /** Adds a customer to the end of the queue using offer(). */
     public boolean addCustomer(Customer c) {
-        // A full lane (8 customers) refuses new customers: nobody is added and we return false.
+        // A full lane (8 customers) refuses new customers.
         if (isFull()) {
             return false;
         }
         c.laneNumber = number;
         // EXPLAIN 2 of 9: ENQUEUE - offer() adds the customer at the BACK of the line.
-        // Nobody can cut in front. Then refreshPositions() renumbers everyone (EXPLAIN 4).
         boolean added = queue.offer(c);
         refreshPositions();
         return added;
@@ -56,8 +52,8 @@ public class Lane {
 
     /** Serves the first customer using poll(). An empty lane never throws an error. */
     public Customer serve() {
-        // EXPLAIN 3 of 9: DEQUEUE - poll() removes and returns the FRONT customer (the one who waited longest).
-        // On an empty queue poll() returns null instead of crashing, so we check for null.
+        // EXPLAIN 3 of 9: DEQUEUE - poll() removes the FRONT customer.
+        // On an empty queue it returns null instead of crashing.
         Customer c = queue.poll();
         if (c == null) {
             return null;
@@ -71,9 +67,9 @@ public class Lane {
 
     /** Renumbers everybody still waiting: front = 1, next = 2, ... */
     private void refreshPositions() {
-        // EXPLAIN 4 of 9: QUEUE POSITIONS
-        // A for-each loop over a Queue goes from FRONT to BACK, so the front customer gets 1, the next 2, ...
-        // This runs after every offer() and poll(): when the front customer leaves, everyone behind moves up one.
+        // EXPLAIN 4 of 9: POSITIONS
+        // A for-each loop goes FRONT to BACK, so we number 1, 2, 3, ...
+        // Runs after every offer() and poll().
         int pos = 1;
         for (Customer c : queue) {
             c.setPosition(pos++);
@@ -92,8 +88,7 @@ public class Lane {
     }
 
     // EXPLAIN 5 of 9: CHECKING THE QUEUE
-    // isEmpty() = nobody waiting?   size() = how many are waiting?   isFull() = 8 waiting.
-    // The statistics and the "lane is full" message use these.
+    // isEmpty(), size() and isFull() feed the statistics and the "lane is full" message.
     public boolean isEmpty() { return queue.isEmpty(); }
 
     public boolean isFull() { return queue.size() >= MAX_CAPACITY; }
