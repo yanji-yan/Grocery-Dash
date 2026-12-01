@@ -5,11 +5,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
-/**
- * Draws small cartoon characters with Java2D, so the project needs no image files.
- */
 public final class Avatars {
-
     public static final int W = 40;
     public static final int H = 48;
 
@@ -29,12 +25,10 @@ public final class Avatars {
 
     private Avatars() { }
 
-    /** A shopper with a random look. */
     public static BufferedImage createCustomer(long seed) {
         return draw(seed, false, null);
     }
 
-    /** A cashier / staff member wearing a coloured vest and cap. */
     public static BufferedImage createStaff(long seed, Color vest) {
         return draw(seed, true, vest);
     }
@@ -52,7 +46,7 @@ public final class Avatars {
 
         g.setColor(shirt);
         g.fillRoundRect(6, 28, 28, 20, 12, 12);
-        if (staff) {  // white collar + name badge
+        if (staff) {
             g.setColor(Color.WHITE);
             g.fillRect(17, 28, 6, 8);
             g.fillRoundRect(23, 36, 8, 5, 2, 2);
@@ -63,10 +57,10 @@ public final class Avatars {
 
         g.setColor(hair);
         g.fillArc(9, 1, 22, 18, 0, 180);
-        if (style == 1) {  // long hair
+        if (style == 1) {
             g.fillRect(9, 9, 4, 15);
             g.fillRect(27, 9, 4, 15);
-        } else if (style == 2) {  // side fringe
+        } else if (style == 2) {
             g.fillOval(9, 6, 10, 8);
         }
 
@@ -86,4 +80,3 @@ public final class Avatars {
         return img;
     }
 }
-
