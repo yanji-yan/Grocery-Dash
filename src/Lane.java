@@ -7,6 +7,7 @@ import java.util.Queue;
 /**
  * One cashier lane. The queue lives in this class.
  * FIFO (First In, First Out): the first customer to join is the first one served.
+ * LANE DRAWING: FRONT [Ana] <- [Ben] <- [Cy] BACK  (poll() takes the front, offer() adds at the back)
  */
 public class Lane {
     public static final int MAX_CAPACITY = 8;
@@ -15,7 +16,7 @@ public class Lane {
     private final String cashierName;
     private final BufferedImage cashierPicture;
 
-    // EXPLAIN 1 of 9: THE QUEUE - one Queue (LinkedList) per lane
+    // QUEUE AND FIFO: one Queue (LinkedList) per lane, first in, first out
     private final Queue<Customer> queue = new LinkedList<>();
 
     private int servedCount;
@@ -33,16 +34,16 @@ public class Lane {
             return false;
         }
         c.laneNumber = number;
-        // EXPLAIN 2 of 9: ENQUEUE - offer() adds at the BACK
+        // OFFER: offer() adds at the BACK
         boolean added = queue.offer(c);
         refreshPositions();
         return added;
     }
 
     public Customer serve() {
-        // EXPLAIN 3 of 9: DEQUEUE - poll() removes the FRONT (null if empty)
+        // POLL: poll() removes the FRONT (null if empty)
         Customer c = queue.poll();
-        if (c == null) {
+        if (c == null) {  // EMPTY LANE: poll() returned null
             return null;
         }
         c.setPosition(0);
@@ -53,7 +54,7 @@ public class Lane {
     }
 
     private void refreshPositions() {
-        // EXPLAIN 4 of 9: POSITIONS - front = 1, 2, 3 ... (runs after every offer/poll)
+        // POSITIONS: front = 1, 2, 3 ... (runs after every offer/poll)
         int pos = 1;
         for (Customer c : queue) {
             c.setPosition(pos++);
@@ -70,7 +71,7 @@ public class Lane {
         currentlyServed = null;
     }
 
-    // EXPLAIN 5 of 9: CHECKING THE QUEUE - isEmpty(), size(), isFull()
+    // CHECKING THE QUEUE: isEmpty(), size(), isFull()
     public boolean isEmpty() { return queue.isEmpty(); }
 
     public boolean isFull() { return queue.size() >= MAX_CAPACITY; }
