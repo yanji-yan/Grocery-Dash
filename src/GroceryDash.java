@@ -58,7 +58,7 @@ public class GroceryDash extends JFrame {
         "Clouie", "Armiashane", "Matt Justin", "Pelliejoy", "John Michael", "Janellavin",
         "April May Ahira", "Justin", "Fritchie Kyla", "Kenzo", "John Emmanuel"
     };
-    // EXTRA A: name validation (regex)
+    // NAME VALIDATION: regex pattern for allowed names
     private static final Pattern VALID_NAME = Pattern.compile("^\\p{L}[\\p{L} .'-]{0,19}$");
 
     private final CardLayout cards = new CardLayout();
@@ -73,6 +73,7 @@ public class GroceryDash extends JFrame {
     public GroceryDash() {
         super("Grocery Dash");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        // SCREENS: a CardLayout switches between the opening screen and the main screen
         root.add(buildIntro(), "intro");
         root.add(buildMain(), "main");
         setContentPane(root);
@@ -99,6 +100,7 @@ public class GroceryDash extends JFrame {
             pics[i] = Avatars.createStaff(GROUP_MEMBERS[i].hashCode(), vests[i % vests.length]);
         }
 
+        // OPENING SCREEN: members are listed A-Z by last name (the lanes still follow GROUP_MEMBERS)
         final Integer[] order = new Integer[GROUP_MEMBERS.length];
         for (int i = 0; i < order.length; i++) {
             order[i] = i;
@@ -112,6 +114,7 @@ public class GroceryDash extends JFrame {
                 Graphics2D g = (Graphics2D) g0.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                // SCALING: drawn on a 650-unit-tall canvas, scaled to the window height
                 double sc = getHeight() / 650.0;
                 int w = (int) Math.round(getWidth() / sc);
                 int h = 650;
@@ -258,7 +261,7 @@ public class GroceryDash extends JFrame {
             previousName = name;
             previousLane = laneBox.getSelectedIndex();
 
-            // EXTRA A: check the name first
+            // NAME VALIDATION: check the name first
             if (!VALID_NAME.matcher(name).matches()) {
                 JOptionPane.showMessageDialog(this,
                         "Please enter a valid name.\nUse letters, spaces, . ' or - only (1 to 20 characters).",
@@ -266,10 +269,10 @@ public class GroceryDash extends JFrame {
                 continue;
             }
             int laneIndex = laneBox.getSelectedIndex();
-            // EXPLAIN 6 of 9: ADD CUSTOMER -> store.addCustomer() -> Lane.addCustomer() -> queue.offer()
+            // ADD CUSTOMER: store.addCustomer() -> Lane.addCustomer() -> queue.offer()
             Customer c = store.addCustomer(name, laneIndex);
             if (c == null) {
-                // EXTRA B: full lane (8) -> suggest the lane with the fewest customers
+                // FULL LANE: lane has 8 customers -> suggest the lane with the fewest customers
                 int suggested = findShortestOpenLane();
                 if (suggested < 0) {
                     JOptionPane.showMessageDialog(this,
@@ -300,7 +303,7 @@ public class GroceryDash extends JFrame {
     }
 
     private int findShortestOpenLane() {
-        // EXTRA B: skip full lanes, pick the one with the fewest waiting
+        // SHORTEST LANE: skip full lanes, pick the one with the fewest waiting
         int best = -1;
         for (int i = 0; i < store.getLanes().size(); i++) {
             Lane lane = store.getLanes().get(i);
@@ -322,7 +325,7 @@ public class GroceryDash extends JFrame {
             setStatus("All lanes are full. Serve a customer first.", true);
             return;
         }
-        // EXTRA C: random lane + random name
+        // RANDOM CUSTOMER: random lane + random name
         int laneIndex = open.get(random.nextInt(open.size()));
         String name = RANDOM_NAMES[random.nextInt(RANDOM_NAMES.length)];
         Customer c = store.addCustomer(name, laneIndex);
@@ -338,9 +341,9 @@ public class GroceryDash extends JFrame {
     }
 
     private void onServe(int laneIndex) {
-        // EXPLAIN 7 of 9: SERVE LANE -> store.serveLane() -> Lane.serve() -> queue.poll()
+        // SERVE LANE: store.serveLane() -> Lane.serve() -> queue.poll()
         Customer c = store.serveLane(laneIndex);
-        // empty lane: poll() returns null
+        // EMPTY LANE: poll() returns null
         if (c == null) {
             setStatus("Lane " + (laneIndex + 1) + " is empty - nobody to serve.", true);
             log("poll(): Lane " + (laneIndex + 1) + " is empty (returned null)");
@@ -352,7 +355,7 @@ public class GroceryDash extends JFrame {
         refreshStats();
     }
 
-    private void onReset() {
+    private void onReset() {  // RESET: asks to confirm, then clears everything
         int answer = JOptionPane.showConfirmDialog(this,
                 "Remove all customers and reset the counters?", "Reset", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
@@ -364,7 +367,7 @@ public class GroceryDash extends JFrame {
         refreshStats();
     }
 
-    private void onExit() {
+    private void onExit() {  // EXIT: asks to confirm, then closes the window
         int answer = JOptionPane.showConfirmDialog(this,
                 "Close the simulation?", "Exit", JOptionPane.YES_NO_OPTION);
         if (answer == JOptionPane.YES_OPTION) {
