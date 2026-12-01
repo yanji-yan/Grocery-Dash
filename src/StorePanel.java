@@ -73,7 +73,7 @@ public class StorePanel extends JPanel {
             walkers.add(new Walker(staffNames[j], pic, j % STAFF_JOBS.length, j));
         }
 
-        Timer timer = new Timer(20, e -> tick());
+        Timer timer = new Timer(20, e -> tick());  // TIMER: tick() runs every 20 ms
         timer.start();
     }
 
@@ -82,7 +82,7 @@ public class StorePanel extends JPanel {
         if (lane.isFull()) {
             return null;
         }
-        // EXPLAIN 6 of 9: ADD CUSTOMER - unique ID, starts at the entrance
+        // ADD CUSTOMER: unique ID, starts at the entrance
         Customer c = new Customer(nextId++, name, Avatars.createCustomer(random.nextLong()));
         c.x = DOOR_X;
         c.y = DOOR_Y;
@@ -94,9 +94,9 @@ public class StorePanel extends JPanel {
 
     public Customer serveLane(int laneIndex) {
         Lane lane = lanes.get(laneIndex);
-        // EXPLAIN 7 of 9: SERVE LANE - Lane.serve() calls queue.poll() (null = empty lane)
+        // SERVE LANE: Lane.serve() calls queue.poll() (null = empty lane)
         Customer c = lane.serve();
-        if (c == null) {
+        if (c == null) {  // EMPTY LANE: nothing to serve
             return null;
         }
         serveAt[laneIndex] = System.currentTimeMillis();
@@ -109,7 +109,7 @@ public class StorePanel extends JPanel {
         return c;
     }
 
-    public void reset() {
+    public void reset() {  // RESET: clears every lane, IDs start again at 101
         for (Lane lane : lanes) {
             lane.reset();
         }
@@ -123,7 +123,7 @@ public class StorePanel extends JPanel {
         for (int i = 0; i < lanes.size(); i++) {
             for (Customer c : lanes.get(i).getCustomers()) {
                 c.targetX = laneX(i);
-                // EXPLAIN 8 of 9: THE PICTURE FOLLOWS THE QUEUE - position 1 = slot nearest the cashier
+                // THE PICTURE FOLLOWS THE QUEUE: position 1 = slot nearest the cashier
                 c.targetY = slotY(c.getPosition());
             }
         }
@@ -143,6 +143,7 @@ public class StorePanel extends JPanel {
         return n;
     }
 
+    // STORE SIZE: H = 650 units tall, scaled to the window height; the width follows the window
     private void updateView() {
         if (getHeight() <= 0 || getWidth() <= 0) {
             return;
@@ -177,6 +178,7 @@ public class StorePanel extends JPanel {
         return Math.max(1, lanes.size() - 1);
     }
 
+    // STAFF: they walk only in the free walkways between lanes, never through a waiting line
     private class Walker {
         final String name;
         final BufferedImage pic;
@@ -252,7 +254,7 @@ public class StorePanel extends JPanel {
                 c.y = ease(c.y, c.targetY);
             }
         }
-        // EXPLAIN 9 of 9: THE SERVED CUSTOMER LEAVES - poll() already removed them from the queue
+        // THE SERVED CUSTOMER LEAVES: poll() already removed them from the queue
         Iterator<Customer> it = leaving.iterator();
         while (it.hasNext()) {
             Customer c = it.next();
@@ -284,6 +286,7 @@ public class StorePanel extends JPanel {
         return current + step;
     }
 
+    // BACKGROUND CACHE: floor, shelves and sign are drawn once into an image, then copied each frame
     private BufferedImage bgCache;
     private int bgCacheW, bgCacheH, bgCacheViewW;
 
@@ -505,6 +508,7 @@ public class StorePanel extends JPanel {
         drawFit(g, "LANE " + lane.getNumber(), mid, 127, 70, true);
 
         long now = System.currentTimeMillis();
+        // NEXT, PLEASE: the cashier hops for a moment after serving
         long elapsed = now - serveAt[i];
         int yoff = (int) Math.round(Math.sin(now / 300.0 + i * 2) * 1.5);
         if (elapsed >= 0 && elapsed < 900) {
