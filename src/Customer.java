@@ -5,7 +5,7 @@ public class Customer {
     private final int id;
     private final String name;
     private final BufferedImage picture;
-    // Set by Lane.refreshPositions() (EXPLAIN 4). 1 = front of the lane.
+    // Set by Lane.refreshPositions() (see POSITIONS in Lane.java). 1 = front of the lane.
     private int position;
 
     double x, y;
