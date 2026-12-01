@@ -15,38 +15,26 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-/**
- * The supermarket scene. It owns the lanes (one Queue each) and animates customers.
- * Every customer's walking target is computed from the REAL queue position, so the
- * animation always matches the queue data.
- *
- * The scene is drawn on a "logical" canvas that is H (650) units tall. It is scaled to
- * the window height, and the logical width (viewW) follows the window width, so the
- * store fills the window.
- */
 public class StorePanel extends JPanel {
-
-    public static final int W = 960;  // design / preferred width
-    public static final int H = 650;  // logical height (always)
+    public static final int W = 960;
+    public static final int H = 650;
 
     private static final int DOOR_X = 55;
     private static final int DOOR_Y = 620;
-    private static final int SERVE_Y = 274;  // where a customer stands while being served
+    private static final int SERVE_Y = 274;
     private static final int FIRST_SLOT_Y = 318;
     private static final int SLOT_SPACING = 42;
 
-    private static final int WAIT_LEFT = 50;  // waiting area: from cx - 50 ...
-    private static final int WAIT_RIGHT = 130;  // ... to cx + 130
-    private static final int WALK_MIN_Y = 330;  // staff walkway limits
+    private static final int WAIT_LEFT = 50;
+    private static final int WAIT_RIGHT = 130;
+    private static final int WALK_MIN_Y = 330;
     private static final int WALK_MAX_Y = 590;
 
     private static final Color[] LANE_COLORS = {
         new Color(66, 133, 244), new Color(255, 152, 0), new Color(156, 39, 176),
         new Color(0, 150, 136), new Color(233, 30, 99)
     };
-    // One colour for every customer line (waiting box + position badges). Change it here to recolour all lanes.
     private static final Color QUEUE_COLOR = new Color(156, 39, 176);
-    // Vest colour of each group member, by position in GROUP_MEMBERS.
     private static final Color[] STAFF_COLORS = {
         new Color(198, 40, 40), new Color(21, 101, 192), new Color(46, 125, 50),
         new Color(239, 108, 0), new Color(106, 27, 154), new Color(0, 131, 143)
@@ -59,24 +47,19 @@ public class StorePanel extends JPanel {
     private static final String[] STAFF_JOBS = {"Stocking shelves", "Pushing a cart", "Mopping the floor"};
 
     private final List<Lane> lanes = new ArrayList<>();
-    private final List<Walker> walkers = new ArrayList<>();  // staff members wandering the aisles
-    private final List<Customer> leaving = new ArrayList<>();  // drawing only (already polled)
+    private final List<Walker> walkers = new ArrayList<>();
+    private final List<Customer> leaving = new ArrayList<>();
     private final Random random = new Random();
     private long[] serveAt;  // when each cashier last served (for the "Next, please!" animation)
-    // Unique customer IDs: 101, 102, 103 ... (reset() goes back to 101).
+    // Unique customer IDs: 101, 102, 103 ...
     private int nextId = 101;
 
-    private double scale = 1.0;  // window height / H
-    private int viewW = W;  // logical width (follows the window width)
+    private double scale = 1.0;
+    private int viewW = W;
 
-    /**
-     * @param cashierNames group members who work the cashier lanes (one per lane)
-     * @param staffNames   the other group members (they walk around the store)
-     */
     public StorePanel(String[] cashierNames, String[] staffNames) {
         setPreferredSize(new Dimension(W, H));
 
-        // same name + same vest colour as on the opening screen
         for (int i = 0; i < cashierNames.length; i++) {
             BufferedImage pic = Avatars.createStaff(cashierNames[i].hashCode(), STAFF_COLORS[i % STAFF_COLORS.length]);
             lanes.add(new Lane(i + 1, cashierNames[i], pic));
@@ -90,33 +73,28 @@ public class StorePanel extends JPanel {
             walkers.add(new Walker(staffNames[j], pic, j % STAFF_JOBS.length, j));
         }
 
-        Timer timer = new Timer(20, e -> tick());  // ~50 frames per second
+        Timer timer = new Timer(20, e -> tick());
         timer.start();
     }
 
-    // ---- Operations used by the buttons ----
-
-    /** Creates a customer with a unique ID and offer()s them to the end of the lane. */
     public Customer addCustomer(String name, int laneIndex) {
         Lane lane = lanes.get(laneIndex);
         if (lane.isFull()) {
             return null;
         }
-        // EXPLAIN 6 of 9: ADD CUSTOMER - unique ID, starts at the entrance door.
+        // EXPLAIN 6 of 9: ADD CUSTOMER - unique ID, starts at the entrance
         Customer c = new Customer(nextId++, name, Avatars.createCustomer(random.nextLong()));
         c.x = DOOR_X;
         c.y = DOOR_Y;
-        // Lane.addCustomer() calls queue.offer(c): the customer joins the BACK of the lane.
+        // Lane.addCustomer() calls queue.offer(): joins the BACK of the lane
         lane.addCustomer(c);
         syncTargets();
         return c;
     }
 
-    /** poll()s the first customer of the lane. Returns null if the lane is empty. */
     public Customer serveLane(int laneIndex) {
         Lane lane = lanes.get(laneIndex);
-        // EXPLAIN 7 of 9: SERVE LANE - Lane.serve() calls queue.poll(): only the FRONT customer leaves.
-        // null = the lane was empty.
+        // EXPLAIN 7 of 9: SERVE LANE - Lane.serve() calls queue.poll() (null = empty lane)
         Customer c = lane.serve();
         if (c == null) {
             return null;
@@ -127,7 +105,7 @@ public class StorePanel extends JPanel {
         c.targetX = laneX(laneIndex);
         c.targetY = SERVE_Y;
         leaving.add(c);
-        syncTargets();  // everybody else moves forward
+        syncTargets();
         return c;
     }
 
@@ -141,20 +119,15 @@ public class StorePanel extends JPanel {
         repaint();
     }
 
-    /** Points every waiting customer at the screen slot that matches their REAL queue position. */
     private void syncTargets() {
         for (int i = 0; i < lanes.size(); i++) {
             for (Customer c : lanes.get(i).getCustomers()) {
                 c.targetX = laneX(i);
-                // EXPLAIN 8 of 9: THE PICTURE FOLLOWS THE QUEUE
-                // Position 1 -> slot nearest the cashier, 2 -> next slot, ...
-                // After poll() positions shrink, so customers walk forward by themselves.
+                // EXPLAIN 8 of 9: THE PICTURE FOLLOWS THE QUEUE - position 1 = slot nearest the cashier
                 c.targetY = slotY(c.getPosition());
             }
         }
     }
-
-    // ---- Data for the statistics panel ----
 
     public List<Lane> getLanes() { return lanes; }
 
@@ -170,8 +143,6 @@ public class StorePanel extends JPanel {
         return n;
     }
 
-    // ---- Layout (follows the window size) ----
-
     private void updateView() {
         if (getHeight() <= 0 || getWidth() <= 0) {
             return;
@@ -180,7 +151,7 @@ public class StorePanel extends JPanel {
         int w = Math.max(700, (int) Math.round(getWidth() / scale));
         if (w != viewW) {
             viewW = w;
-            syncTargets();  // waiting customers re-line up in the new lane positions
+            syncTargets();
             for (Walker walker : walkers) {
                 walker.relocate();
             }
@@ -195,7 +166,6 @@ public class StorePanel extends JPanel {
         return FIRST_SLOT_Y + (position - 1) * SLOT_SPACING;
     }
 
-    /** The free walkway between lane i and lane i+1: {left, right}. Staff only walk here. */
     private int[] corridor(int i) {
         if (lanes.size() < 2) {
             return new int[]{60, viewW - 60};
@@ -207,16 +177,13 @@ public class StorePanel extends JPanel {
         return Math.max(1, lanes.size() - 1);
     }
 
-    // ---- Staff walking around the store ----
-
-    /** A group member who walks along an aisle (never through a waiting line) doing a job. */
     private class Walker {
         final String name;
         final BufferedImage pic;
         final int job;
-        final int aisle;  // which corridor this person works in
+        final int aisle;
         double x, y, tx, ty;
-        int dir = 1;  // 1 = facing right, -1 = facing left
+        int dir = 1;
         long pauseUntil;
         final double speed;
 
@@ -244,7 +211,7 @@ public class StorePanel extends JPanel {
             ty = WALK_MIN_Y + random.nextInt(WALK_MAX_Y - WALK_MIN_Y + 1);
         }
 
-        void relocate() {  // the window size changed
+        void relocate() {
             int[] c = corridor(aisle);
             x = (c[0] + c[1]) / 2.0;
             y = Math.max(WALK_MIN_Y, Math.min(WALK_MAX_Y, y));
@@ -253,7 +220,7 @@ public class StorePanel extends JPanel {
 
         void step(long now) {
             if (now < pauseUntil) {
-                return;  // standing still for a moment
+                return;
             }
             double dx = tx - x;
             double dy = ty - y;
@@ -273,8 +240,6 @@ public class StorePanel extends JPanel {
         }
     }
 
-    // ---- Animation ----
-
     private void tick() {
         updateView();
         long now = System.currentTimeMillis();
@@ -287,19 +252,17 @@ public class StorePanel extends JPanel {
                 c.y = ease(c.y, c.targetY);
             }
         }
-        // EXPLAIN 9 of 9: THE SERVED CUSTOMER LEAVES
-        // poll() already removed them from the queue; 'leaving' only keeps them for the animation:
-        // phase 0 = walk to the cashier, phase 1 = walk off the screen.
+        // EXPLAIN 9 of 9: THE SERVED CUSTOMER LEAVES - poll() already removed them from the queue
         Iterator<Customer> it = leaving.iterator();
         while (it.hasNext()) {
             Customer c = it.next();
             c.x = ease(c.x, c.targetX);
             c.y = ease(c.y, c.targetY);
             if (c.leavePhase == 0 && Math.abs(c.x - c.targetX) < 1 && Math.abs(c.y - c.targetY) < 1) {
-                c.leavePhase = 1;  // reached the counter -> walk away
+                c.leavePhase = 1;
                 c.targetX = viewW + 90;
             } else if (c.leavePhase == 1 && c.x > viewW + 40) {
-                it.remove();  // left the screen
+                it.remove();
                 Lane lane = lanes.get(c.laneNumber - 1);
                 if (lane.isEmpty() && lane.getCurrentlyServed() == c) {
                     lane.clearCurrentlyServed();  // nobody left -> "Now serving: -"
@@ -321,10 +284,6 @@ public class StorePanel extends JPanel {
         return current + step;
     }
 
-    // ---- Drawing ----
-
-    // The floor, shelves, sign and aisles never change, so they are drawn ONCE into an image
-    // and only copied each frame (this is what keeps the animation smooth).
     private BufferedImage bgCache;
     private int bgCacheW, bgCacheH, bgCacheViewW;
 
@@ -369,7 +328,7 @@ public class StorePanel extends JPanel {
             paintLane(g, i);
         }
         paintDoor(g);
-        paintWalkers(g);  // staff walk in the aisles, never through a line
+        paintWalkers(g);
         for (int i = 0; i < lanes.size(); i++) {
             for (Customer c : lanes.get(i).getCustomers()) {
                 paintCustomer(g, c, QUEUE_COLOR, true);
@@ -393,7 +352,6 @@ public class StorePanel extends JPanel {
         g.setPaint(new GradientPaint(0, 0, new Color(250, 244, 232), 0, 100, new Color(232, 222, 204)));
         g.fillRect(0, 0, viewW, 100);
 
-        // two rows of shelves full of products (same look every frame)
         Random r = new Random(42);
         int[] boardY = {42, 84};
         for (int row = 0; row < boardY.length; row++) {
@@ -431,10 +389,9 @@ public class StorePanel extends JPanel {
         g.setStroke(new BasicStroke(1f));
         g.setColor(Color.WHITE);
         g.setFont(font(Font.BOLD, 34));
-        drawFit(g, "SUPERMARKET", viewW / 2, 59, sw - 40, true);
+        drawFit(g, "GROCERY DASH", viewW / 2, 59, sw - 40, true);
     }
 
-    /** Free walkways between the lanes (where staff walk), with hanging aisle signs. */
     private void paintAisles(Graphics2D g) {
         if (lanes.size() < 2) {
             return;
@@ -478,7 +435,7 @@ public class StorePanel extends JPanel {
 
             if (w.dir > 0) {
                 g.drawImage(w.pic, cx - 24, top, 48, 58, null);
-            } else {  // mirrored when walking left
+            } else {
                 g.drawImage(w.pic, cx + 24, top, cx - 24, top + 58, 0, 0, Avatars.W, Avatars.H, null);
             }
             drawProp(g, w.job, cx + w.dir * 36, top, w.dir, now);
@@ -498,13 +455,13 @@ public class StorePanel extends JPanel {
     }
 
     private void drawProp(Graphics2D g, int job, int px, int top, int dir, long now) {
-        if (job == 0) {  // carrying a crate
+        if (job == 0) {
             g.setColor(new Color(161, 110, 60));
             g.fillRect(px - 11, top + 30, 22, 18);
             g.setColor(new Color(110, 70, 35));
             g.drawRect(px - 11, top + 30, 22, 18);
             g.drawLine(px - 11, top + 39, px + 11, top + 39);
-        } else if (job == 1) {  // pushing a shopping cart
+        } else if (job == 1) {
             g.setColor(new Color(200, 200, 205));
             g.fillRect(px - 14, top + 28, 28, 14);
             g.setColor(new Color(90, 90, 100));
@@ -515,7 +472,7 @@ public class StorePanel extends JPanel {
             g.drawLine(px - dir * 14, top + 28, px - dir * 20, top + 20);
             g.fillOval(px - 10, top + 44, 7, 7);
             g.fillOval(px + 3, top + 44, 7, 7);
-        } else {  // mopping the floor
+        } else {
             int swing = (int) Math.round(Math.sin(now / 150.0) * 8);
             g.setColor(new Color(121, 85, 72));
             g.setStroke(new BasicStroke(2f));
@@ -532,7 +489,7 @@ public class StorePanel extends JPanel {
         int cx = laneX(i);
         int areaX = cx - WAIT_LEFT;
         int areaW = WAIT_LEFT + WAIT_RIGHT;
-        int mid = areaX + areaW / 2;  // centre of the lane: counter, cashier and labels line up here
+        int mid = areaX + areaW / 2;
 
         g.setColor(new Color(QUEUE_COLOR.getRed(), QUEUE_COLOR.getGreen(), QUEUE_COLOR.getBlue(), 35));
         g.fillRoundRect(areaX, 252, areaW, H - 262, 16, 16);
@@ -549,8 +506,8 @@ public class StorePanel extends JPanel {
 
         long now = System.currentTimeMillis();
         long elapsed = now - serveAt[i];
-        int yoff = (int) Math.round(Math.sin(now / 300.0 + i * 2) * 1.5);  // idle bobbing
-        if (elapsed >= 0 && elapsed < 900) {  // just served: hop + shout
+        int yoff = (int) Math.round(Math.sin(now / 300.0 + i * 2) * 1.5);
+        if (elapsed >= 0 && elapsed < 900) {
             yoff = -(int) Math.abs(10 * Math.sin(elapsed / 900.0 * Math.PI * 2));
             g.setColor(Color.WHITE);
             g.fillRoundRect(mid - 112, 142, 80, 22, 10, 10);
@@ -573,7 +530,6 @@ public class StorePanel extends JPanel {
         g.setColor(new Color(129, 199, 132));
         g.fillRect(mid + 39, 211, 22, 8);
 
-        // "now serving" line (comes from the lane's real data)
         Customer served = lane.getCurrentlyServed();
         g.setColor(new Color(40, 40, 40));
         g.setFont(font(Font.BOLD, 12));
@@ -604,7 +560,7 @@ public class StorePanel extends JPanel {
 
         g.drawImage(c.getPicture(), x - 18, y - 21, 36, 42, null);
 
-        if (showBadge) {  // queue position badge
+        if (showBadge) {
             g.setColor(laneColor);
             g.fillOval(x - 42, y - 10, 20, 20);
             g.setColor(Color.WHITE);
@@ -620,7 +576,6 @@ public class StorePanel extends JPanel {
         g.drawString("ID: " + c.getIdLabel(), x + 24, y + 12);
     }
 
-    /** Draws text, shrinking the font if it would be wider than maxWidth. */
     private void drawFit(Graphics2D g, String s, int x, int y, int maxWidth, boolean center) {
         Font original = g.getFont();
         FontMetrics fm = g.getFontMetrics(original);
