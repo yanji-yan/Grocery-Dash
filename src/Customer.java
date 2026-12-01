@@ -1,23 +1,18 @@
 import java.awt.image.BufferedImage;
 
-/**
- * A customer waiting in (or leaving) a cashier lane.
- * Required fields from the guidelines: customer ID, name, picture, queue position.
- */
+/** A customer in a cashier lane: ID, name, picture, queue position. */
 public class Customer {
-
     private final int id;
     private final String name;
     private final BufferedImage picture;
-    // Set by Lane.refreshPositions() (EXPLAIN 4), not by the customer. 1 = front of the lane.
+    // Set by Lane.refreshPositions() (EXPLAIN 4). 1 = front of the lane.
     private int position;
 
-    // Animation state (screen coordinates) - used only by StorePanel.
-    double x, y;  // where the customer is drawn right now
-    double targetX, targetY;  // where the customer is walking to
-    int laneNumber;  // 1-based lane number (used for colours)
-    boolean leaving;  // true once the customer was removed with poll()
-    int leavePhase;  // 0 = walking to the counter, 1 = walking away
+    double x, y;
+    double targetX, targetY;
+    int laneNumber;
+    boolean leaving;
+    int leavePhase;
 
     public Customer(int id, String name, BufferedImage picture) {
         this.id = id;
