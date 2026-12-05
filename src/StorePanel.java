@@ -57,11 +57,11 @@ public class StorePanel extends JPanel {
     private double scale = 1.0;
     private int viewW = W;
 
-    public StorePanel(String[] cashierNames, String[] staffNames) {
+    public StorePanel(String[] cashierNames, int[] cashierLooks, String[] staffNames, int[] staffLooks) {
         setPreferredSize(new Dimension(W, H));
 
         for (int i = 0; i < cashierNames.length; i++) {
-            BufferedImage pic = Avatars.createStaff(cashierNames[i].hashCode(), STAFF_COLORS[i % STAFF_COLORS.length]);
+            BufferedImage pic = Avatars.createStaff(cashierNames[i].hashCode(), STAFF_COLORS[i % STAFF_COLORS.length], cashierLooks[i]);
             lanes.add(new Lane(i + 1, cashierNames[i], pic));
         }
         serveAt = new long[cashierNames.length];
@@ -69,7 +69,7 @@ public class StorePanel extends JPanel {
 
         for (int j = 0; j < staffNames.length; j++) {
             int colourIndex = cashierNames.length + j;
-            BufferedImage pic = Avatars.createStaff(staffNames[j].hashCode(), STAFF_COLORS[colourIndex % STAFF_COLORS.length]);
+            BufferedImage pic = Avatars.createStaff(staffNames[j].hashCode(), STAFF_COLORS[colourIndex % STAFF_COLORS.length], staffLooks[j]);
             walkers.add(new Walker(staffNames[j], pic, j % STAFF_JOBS.length, j));
         }
 
