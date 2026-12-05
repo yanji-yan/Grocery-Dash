@@ -77,13 +77,13 @@ public class StorePanel extends JPanel {
         timer.start();
     }
 
-    public Customer addCustomer(String name, int laneIndex) {
+    public Customer addCustomer(String name, int laneIndex, int avatar) {
         Lane lane = lanes.get(laneIndex);
         if (lane.isFull()) {
             return null;
         }
         // ADD CUSTOMER: unique ID, starts at the entrance
-        Customer c = new Customer(nextId++, name, Avatars.createCustomer(random.nextLong()));
+        Customer c = new Customer(nextId++, name, Avatars.createCustomer(random.nextLong(), avatar));
         c.x = DOOR_X;
         c.y = DOOR_Y;
         // Lane.addCustomer() calls queue.offer(): joins the BACK of the lane
