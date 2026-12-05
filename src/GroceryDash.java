@@ -43,10 +43,28 @@ public class GroceryDash extends JFrame {
         "John Louise Herrera",          // pushing a cart
         "Sheila Sophie Macavinta"       // mopping the floor
     };
+    // GENDER of each group member (same order as GROUP_MEMBERS): decides the avatar's hair
+    // (boy = short hair, girl = long hair + bow)
+    static final int[] GROUP_LOOKS = {
+        Avatars.GIRL,   // Ashley
+        Avatars.BOY,    // Geoffrey
+        Avatars.GIRL,   // Rian
+        Avatars.BOY,    // Tomas
+        Avatars.BOY,    // John
+        Avatars.GIRL    // Sophie
+    };
     static final int NUM_LANES = 3;
 
     static String[] cashierNames() {
         return java.util.Arrays.copyOfRange(GROUP_MEMBERS, 0, NUM_LANES);
+    }
+
+    static int[] cashierLooks() {
+        return java.util.Arrays.copyOfRange(GROUP_LOOKS, 0, NUM_LANES);
+    }
+
+    static int[] staffLooks() {
+        return java.util.Arrays.copyOfRange(GROUP_LOOKS, NUM_LANES, GROUP_LOOKS.length);
     }
 
     static String[] staffNames() {
@@ -68,7 +86,7 @@ public class GroceryDash extends JFrame {
 
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
-    private final StorePanel store = new StorePanel(cashierNames(), staffNames());
+    private final StorePanel store = new StorePanel(cashierNames(), cashierLooks(), staffNames(), staffLooks());
     private final Random random = new Random();
 
     private final JLabel statusLabel = new JLabel(" ");
@@ -102,7 +120,7 @@ public class GroceryDash extends JFrame {
             new Color(239, 108, 0), new Color(106, 27, 154), new Color(0, 131, 143)
         };
         for (int i = 0; i < pics.length; i++) {
-            pics[i] = Avatars.createStaff(GROUP_MEMBERS[i].hashCode(), vests[i % vests.length]);
+            pics[i] = Avatars.createStaff(GROUP_MEMBERS[i].hashCode(), vests[i % vests.length], GROUP_LOOKS[i]);
         }
 
         // OPENING SCREEN: members are listed A-Z by last name (the lanes still follow GROUP_MEMBERS)
