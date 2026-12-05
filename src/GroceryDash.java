@@ -53,10 +53,15 @@ public class GroceryDash extends JFrame {
         return java.util.Arrays.copyOfRange(GROUP_MEMBERS, NUM_LANES, GROUP_MEMBERS.length);
     }
 
-    private static final String[] RANDOM_NAMES = {
-        "Robelyn", "Fredelyn", "Lloela Marie", "Ellesha Kelly", "Xandie", "Mariel",
-        "Clouie", "Armiashane", "Matt Justin", "Pelliejoy", "John Michael", "Janellavin",
-        "April May Ahira", "Justin", "Fritchie Kyla", "Kenzo", "John Emmanuel"
+    // RANDOM CUSTOMERS: every name is written together with its avatar ("girl" or "boy"),
+    // so a name and its picture can never get mixed up
+    private static final String[][] RANDOM_CUSTOMERS = {
+        {"Robelyn", "girl"}, {"Fredelyn", "girl"}, {"Lloela Marie", "girl"},
+        {"Ellesha Kelly", "girl"}, {"Xandie", "boy"}, {"Mariel", "girl"},
+        {"Clouie", "girl"}, {"Armiashane", "girl"}, {"Matt Justin", "boy"},
+        {"Pelliejoy", "girl"}, {"John Michael", "boy"}, {"Janellavin", "girl"},
+        {"April May Ahira", "girl"}, {"Justin", "boy"}, {"Fritchie Kyla", "girl"},
+        {"Kenzo", "boy"}, {"John Emmanuel", "boy"}
     };
     // NAME VALIDATION: regex pattern for allowed names
     private static final Pattern VALID_NAME = Pattern.compile("^\\p{L}[\\p{L} .'-]{0,19}$");
@@ -237,6 +242,7 @@ public class GroceryDash extends JFrame {
     private void onAddCustomer() {
         String previousName = "";
         int previousLane = 0;
+        int previousAvatar = 0;
         while (true) {
             JTextField nameField = new JTextField(previousName, 16);
             JComboBox<String> laneBox = new JComboBox<>();
@@ -244,12 +250,18 @@ public class GroceryDash extends JFrame {
                 laneBox.addItem("Lane " + lane.getNumber() + "  (" + lane.getWaitingCount() + " waiting)");
             }
             laneBox.setSelectedIndex(previousLane);
+            // AVATAR: the program cannot guess it from a name, so the user must choose the picture
+            // index 0 = nothing chosen yet, 1 = Boy, 2 = Girl, 3 = Other (same numbers as Avatars.BOY/GIRL/OTHER)
+            JComboBox<String> avatarBox = new JComboBox<>(new String[] {"Choose...", "Boy", "Girl", "Other"});
+            avatarBox.setSelectedIndex(previousAvatar);
 
             JPanel form = new JPanel(new GridLayout(0, 1, 4, 4));
             form.add(new JLabel("Customer name:"));
             form.add(nameField);
             form.add(new JLabel("Choose a lane:"));
             form.add(laneBox);
+            form.add(new JLabel("Avatar:"));
+            form.add(avatarBox);
 
             int result = JOptionPane.showConfirmDialog(this, form, "Add Customer",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -260,6 +272,7 @@ public class GroceryDash extends JFrame {
             String name = nameField.getText().trim().replaceAll("\\s+", " ");
             previousName = name;
             previousLane = laneBox.getSelectedIndex();
+            previousAvatar = avatarBox.getSelectedIndex();
 
             // NAME VALIDATION: check the name first
             if (!VALID_NAME.matcher(name).matches()) {
@@ -268,9 +281,17 @@ public class GroceryDash extends JFrame {
                         "Invalid name", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
+            // AVATAR CHECK: no customer is added until an avatar (Boy, Girl or Other) is chosen
+            if (avatarBox.getSelectedIndex() == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Please choose an avatar (Boy, Girl or Other).",
+                        "Choose an avatar", JOptionPane.WARNING_MESSAGE);
+                continue;
+            }
+            int avatar = avatarBox.getSelectedIndex();
             int laneIndex = laneBox.getSelectedIndex();
             // ADD CUSTOMER: store.addCustomer() -> Lane.addCustomer() -> queue.offer()
-            Customer c = store.addCustomer(name, laneIndex);
+            Customer c = store.addCustomer(name, laneIndex, avatar);
             if (c == null) {
                 // FULL LANE: lane has 8 customers -> suggest the lane with the fewest customers
                 int suggested = findShortestOpenLane();
@@ -292,7 +313,7 @@ public class GroceryDash extends JFrame {
                     continue;
                 }
                 laneIndex = suggested;
-                c = store.addCustomer(name, laneIndex);
+                c = store.addCustomer(name, laneIndex, avatar);
                 if (c == null) {
                     continue;
                 }
@@ -327,8 +348,10 @@ public class GroceryDash extends JFrame {
         }
         // RANDOM CUSTOMER: random lane + random name
         int laneIndex = open.get(random.nextInt(open.size()));
-        String name = RANDOM_NAMES[random.nextInt(RANDOM_NAMES.length)];
-        Customer c = store.addCustomer(name, laneIndex);
+        String[] pick = RANDOM_CUSTOMERS[random.nextInt(RANDOM_CUSTOMERS.length)];
+        String name = pick[0];
+        int avatar = pick[1].equals("girl") ? Avatars.GIRL : Avatars.BOY;
+        Customer c = store.addCustomer(name, laneIndex, avatar);
         announceArrival(c, laneIndex);
     }
 
