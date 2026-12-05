@@ -26,9 +26,8 @@ public final class Avatars {
     private Avatars() { }
 
     // AVATAR / LOOK: 1 = boy (short hair), 2 = girl (long hair + bow),
-    // 3 = other (one fixed "unknown" character: plain gray figure). 0 = random (staff only).
+    // 3 = other (one fixed "unknown" character: plain gray figure).
     public static final int BOY = 1, GIRL = 2, OTHER = 3;
-    private static final int LOOK_RANDOM = 0;
 
     public static BufferedImage createCustomer(long seed, int avatar) {
         if (avatar == OTHER) {
@@ -52,8 +51,9 @@ public final class Avatars {
         return img;
     }
 
-    public static BufferedImage createStaff(long seed, Color vest) {
-        return draw(seed, true, vest, LOOK_RANDOM);
+    // STAFF: same boy/girl looks as customers, plus a vest and a cap
+    public static BufferedImage createStaff(long seed, Color vest, int look) {
+        return draw(seed, true, vest, look);
     }
 
     private static BufferedImage draw(long seed, boolean staff, Color vest, int look) {
@@ -92,17 +92,17 @@ public final class Avatars {
             g.fillOval(9, 6, 10, 8);
         }
 
-        if (look == GIRL) {   // hair bow so a girl is easy to recognize
-            g.setColor(new Color(233, 30, 99));
-            g.fillOval(13, 0, 7, 6);
-            g.fillOval(20, 0, 7, 6);
-            g.fillOval(18, 1, 4, 4);
-        }
-
         if (staff) {
             g.setColor(shirt.darker());
             g.fillArc(8, 0, 24, 18, 0, 180);
             g.fillRoundRect(8, 8, 26, 4, 4, 4);
+        }
+
+        if (look == GIRL) {   // hair bow (drawn after the staff cap so it sits on top of it)
+            g.setColor(new Color(233, 30, 99));
+            g.fillOval(13, 0, 7, 6);
+            g.fillOval(20, 0, 7, 6);
+            g.fillOval(18, 1, 4, 4);
         }
 
         g.setColor(Color.BLACK);
