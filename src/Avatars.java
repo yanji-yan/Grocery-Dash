@@ -25,20 +25,48 @@ public final class Avatars {
 
     private Avatars() { }
 
-    public static BufferedImage createCustomer(long seed) {
-        return draw(seed, false, null);
+    // AVATAR / LOOK: 1 = boy (short hair), 2 = girl (long hair + bow),
+    // 3 = other (one fixed "unknown" character: plain gray figure). 0 = random (staff only).
+    public static final int BOY = 1, GIRL = 2, OTHER = 3;
+    private static final int LOOK_RANDOM = 0;
+
+    public static BufferedImage createCustomer(long seed, int avatar) {
+        if (avatar == OTHER) {
+            return drawUnknown();   // the same mystery character every time
+        }
+        return draw(seed, false, null, avatar);
+    }
+
+    // UNKNOWN (OTHER): neither boy nor girl: one plain gray figure, no hair, no face
+    private static BufferedImage drawUnknown() {
+        BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        g.setColor(new Color(84, 110, 122));      // body
+        g.fillRoundRect(6, 28, 28, 20, 12, 12);
+        g.setColor(new Color(120, 144, 156));     // head
+        g.fillOval(10, 4, 20, 22);
+
+        g.dispose();
+        return img;
     }
 
     public static BufferedImage createStaff(long seed, Color vest) {
-        return draw(seed, true, vest);
+        return draw(seed, true, vest, LOOK_RANDOM);
     }
 
-    private static BufferedImage draw(long seed, boolean staff, Color vest) {
+    private static BufferedImage draw(long seed, boolean staff, Color vest, int look) {
         Random r = new Random(seed);
         Color skin = SKIN[r.nextInt(SKIN.length)];
         Color hair = HAIR[r.nextInt(HAIR.length)];
         Color shirt = staff ? vest : SHIRT[r.nextInt(SHIRT.length)];
         int style = r.nextInt(3);
+        if (look == BOY) {
+            style = 0;      // short hair
+        } else if (look == GIRL) {
+            style = 1;      // long hair
+        }
 
         BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
@@ -62,6 +90,13 @@ public final class Avatars {
             g.fillRect(27, 9, 4, 15);
         } else if (style == 2) {
             g.fillOval(9, 6, 10, 8);
+        }
+
+        if (look == GIRL) {   // hair bow so a girl is easy to recognize
+            g.setColor(new Color(233, 30, 99));
+            g.fillOval(13, 0, 7, 6);
+            g.fillOval(20, 0, 7, 6);
+            g.fillOval(18, 1, 4, 4);
         }
 
         if (staff) {
