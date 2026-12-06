@@ -10,8 +10,11 @@ public class Customer {
 
     double x, y;
     double targetX, targetY;
+    double v;        // current walking speed (px/s)
+    double vx, vy;   // current glide speed while the line shuffles forward
     int laneNumber;
     boolean leaving;
+    boolean arriving;  // true while walking in from the door along the bottom walkway
     int leavePhase;
 
     public Customer(int id, String name, BufferedImage picture) {
