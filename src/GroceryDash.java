@@ -79,7 +79,7 @@ public class GroceryDash extends JFrame {
         {"Clouie", "girl"}, {"Armiashane", "girl"}, {"Matt Justin", "boy"},
         {"Pelliejoy", "girl"}, {"John Michael", "boy"}, {"Janellavin", "girl"},
         {"April May Ahira", "girl"}, {"Justin", "boy"}, {"Fritchie Kyla", "girl"},
-        {"Kenzo", "boy"}, {"John Emmanuel", "boy"}
+        {"Kenzo", "boy"}, {"John Emmanuel", "boy"}, {"Aldrin Kyle", "boy"}
     };
     // NAME VALIDATION: regex pattern for allowed names
     private static final Pattern VALID_NAME = Pattern.compile("^\\p{L}[\\p{L} .'-]{0,19}$");
